@@ -1,0 +1,56 @@
+# Cursor AI Prompt Template
+
+This template is used by Gemini to generate optimized prompts for Cursor AI.
+
+## Template Structure
+
+```
+# Context
+[Project overview and current state]
+
+# Task
+[Specific task description]
+
+# Constraints
+[Project-specific rules and limitations]
+
+# Files to Focus On
+[Relevant files and their purposes]
+
+# Expected Output
+[What the user expects to receive]
+
+# Additional Context
+[Any other relevant information]
+```
+
+## Example Usage
+
+```markdown
+# Context
+SljivaStore is an NFT marketplace with part fragmentation functionality. The project uses Node.js/Express backend with SvelteKit frontend, MongoDB database, and Docker containerization. It integrates with Ethereum and Solana blockchains.
+
+# Task
+Add a new API endpoint for bulk NFT creation that allows users to create multiple NFTs in a single request.
+
+# Constraints
+- Must follow existing API patterns in backend/routes/
+- Use existing service functions from backend/services/
+- Add proper error handling and validation
+- Include regression tests for the new functionality
+- Never expose sensitive data in API responses
+
+# Files to Focus On
+- backend/routes/nfts.js - Add new bulk endpoint
+- backend/services/nftService.js - Add bulk creation function
+- backend/tests/regression/core-business-logic.test.js - Add tests
+
+# Expected Output
+- New POST /api/nfts/bulk endpoint
+- Bulk creation service function
+- Comprehensive tests
+- Updated API documentation
+
+# Additional Context
+The endpoint should accept an array of NFT objects and return an array of created NFTs with their IDs. Should handle partial failures gracefully.
+```

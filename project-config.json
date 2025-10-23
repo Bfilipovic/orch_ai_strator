@@ -1,0 +1,14 @@
+{
+  "projectType": "generic",
+  "initialized": "2025-10-23T21:57:50.664Z",
+  "version": "1.0.0",
+  "settings": {
+    "autoProcess": true,
+    "model": "mock",
+    "triggers": [
+      "@orchestrate",
+      "@enhance",
+      "@optimize"
+    ]
+  }
+}

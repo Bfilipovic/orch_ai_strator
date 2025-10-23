@@ -1,0 +1,43 @@
+{
+  "name": "orch-ai-strator",
+  "version": "1.0.0",
+  "description": "AI orchestration system for Gemini and Cursor AI collaboration - portable across projects",
+  "type": "module",
+  "main": "scripts/orchestrate.js",
+  "bin": {
+    "orchestrate": "./scripts/orchestrate.js",
+    "orch-ai-strator": "./scripts/orchestrate.js"
+  },
+  "scripts": {
+    "orchestrate": "node scripts/orchestrate.js",
+    "setup": "node scripts/setup.js",
+    "test": "node scripts/test.js",
+    "init": "node scripts/init.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.2.1"
+  },
+  "devDependencies": {
+    "repomix": "^1.0.0"
+  },
+  "keywords": [
+    "ai",
+    "orchestration",
+    "gemini",
+    "cursor",
+    "prompt-engineering",
+    "portable",
+    "project-integration",
+    "orch-ai-strator"
+  ],
+  "author": "Orch AI Strator Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/orch-ai-strator.git"
+  },
+  "homepage": "https://github.com/your-username/orch-ai-strator#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
