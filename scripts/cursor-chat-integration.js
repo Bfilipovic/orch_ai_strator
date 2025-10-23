@@ -114,17 +114,47 @@ async function handleConfirmation() {
     
     const optimizedPrompt = promptMatch[1].trim();
     
-    return `✅ Confirmation received! Here's the optimized prompt for implementation:
+    // Start the multi-AI workflow
+    const { spawn } = await import('child_process');
+    const { promisify } = await import('util');
+    const execAsync = promisify(spawn);
+    
+    // Start the workflow orchestrator
+    const workflowProcess = spawn('node', ['scripts/workflow-orchestrator.js', 'start', optimizedPrompt], {
+      cwd: AI_ORCHESTRATION_ROOT,
+      stdio: 'pipe'
+    });
+    
+    let workflowOutput = '';
+    workflowProcess.stdout.on('data', (data) => {
+      workflowOutput += data.toString();
+    });
+    
+    workflowProcess.stderr.on('data', (data) => {
+      workflowOutput += data.toString();
+    });
+    
+    return new Promise((resolve) => {
+      workflowProcess.on('close', (code) => {
+        resolve(`✅ Confirmation received! Multi-AI workflow started:
 
 ${optimizedPrompt}
 
-🚀 **Next Steps:**
-1. I'll implement the code based on this prompt
-2. ChatGPT will add tests using the testing infrastructure summary
-3. Tests will be executed to verify the implementation
-4. Any errors will be fixed iteratively
+🚀 **Multi-AI Workflow Active:**
+1. **Phase 1**: I'll implement the code based on this prompt
+2. **Phase 2**: ChatGPT will add tests using the testing infrastructure summary  
+3. **Phase 3**: Tests will be executed to verify the implementation
+4. **Phase 4**: Any errors will be fixed iteratively (max 3 attempts)
 
-**Ready to proceed with implementation!**`;
+**Workflow Commands:**
+- \`node scripts/workflow-orchestrator.js status\` - Check workflow status
+- \`node scripts/workflow-orchestrator.js test-generation\` - Move to test generation
+- \`node scripts/workflow-orchestrator.js test-execution\` - Execute tests
+- \`node scripts/workflow-orchestrator.js error-handling\` - Handle failures
+
+**Ready to proceed with implementation!**`);
+      });
+    });
     
   } catch (error) {
     console.error('❌ Failed to handle confirmation:', error.message);
