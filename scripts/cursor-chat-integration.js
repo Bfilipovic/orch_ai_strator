@@ -32,9 +32,104 @@ function shouldProcessMessage(message) {
     'OPTIMIZE:'
   ];
   
-  return prefixes.some(prefix => 
-    message.toLowerCase().startsWith(prefix.toLowerCase())
+  // Also check for confirmation responses
+  const confirmationResponses = [
+    'yes',
+    'y',
+    'proceed',
+    'generate',
+    'continue',
+    'ok',
+    'sure',
+    'do it',
+    'go ahead'
+  ];
+  
+  const messageLower = message.toLowerCase().trim();
+  
+  // Check for orchestration prefixes
+  const hasPrefix = prefixes.some(prefix => 
+    messageLower.startsWith(prefix.toLowerCase())
   );
+  
+  // Check for confirmation responses
+  const isConfirmation = confirmationResponses.some(response => 
+    messageLower === response || messageLower.startsWith(response + ' ')
+  );
+  
+  return hasPrefix || isConfirmation;
+}
+
+/**
+ * Check if a message is a confirmation response
+ */
+function isConfirmationResponse(message) {
+  const confirmationResponses = [
+    'yes',
+    'y',
+    'proceed',
+    'generate',
+    'continue',
+    'ok',
+    'sure',
+    'do it',
+    'go ahead'
+  ];
+  
+  const messageLower = message.toLowerCase().trim();
+  
+  return confirmationResponses.some(response => 
+    messageLower === response || messageLower.startsWith(response + ' ')
+  );
+}
+
+/**
+ * Handle confirmation response and continue workflow
+ */
+async function handleConfirmation() {
+  try {
+    // Read the last generated prompt
+    const promptsDir = path.join(AI_ORCHESTRATION_ROOT, 'prompts');
+    const files = await fs.readdir(promptsDir);
+    
+    // Find the most recent prompt file
+    const promptFiles = files.filter(file => file.startsWith('prompt-') && file.endsWith('.md'));
+    if (promptFiles.length === 0) {
+      return "❌ No recent prompt found. Please start with @orchestrate first.";
+    }
+    
+    // Sort by filename (which includes timestamp) to get the latest
+    promptFiles.sort().reverse();
+    const latestPromptFile = promptFiles[0];
+    const promptPath = path.join(promptsDir, latestPromptFile);
+    
+    // Read the prompt content
+    const promptContent = await fs.readFile(promptPath, 'utf-8');
+    
+    // Extract the optimized prompt from the file
+    const promptMatch = promptContent.match(/## Optimized Prompt for Cursor AI:\s*\n(.*?)\n---/s);
+    if (!promptMatch) {
+      return "❌ Could not extract prompt from file. Please try again.";
+    }
+    
+    const optimizedPrompt = promptMatch[1].trim();
+    
+    return `✅ Confirmation received! Here's the optimized prompt for implementation:
+
+${optimizedPrompt}
+
+🚀 **Next Steps:**
+1. I'll implement the code based on this prompt
+2. ChatGPT will add tests using the testing infrastructure summary
+3. Tests will be executed to verify the implementation
+4. Any errors will be fixed iteratively
+
+**Ready to proceed with implementation!**`;
+    
+  } catch (error) {
+    console.error('❌ Failed to handle confirmation:', error.message);
+    return `❌ **Confirmation handling failed:** ${error.message}`;
+  }
 }
 
 /**
@@ -100,6 +195,11 @@ async function integrateWithCursor(message) {
   // Check if this message should be processed
   if (!shouldProcessMessage(message)) {
     return null; // No processing needed
+  }
+  
+  // Check if this is a confirmation response
+  if (isConfirmationResponse(message)) {
+    return await handleConfirmation();
   }
   
   // Extract the actual request
