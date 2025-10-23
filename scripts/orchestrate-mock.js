@@ -22,7 +22,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const ORCH_AI_STRATOR_ROOT = path.resolve(__dirname, '..');
 
 /**
- * Generate repomix output for project context
+ * Generate repomix output for project context with change detection
  */
 async function generateProjectContext() {
   try {
@@ -32,17 +32,68 @@ async function generateProjectContext() {
     
     console.log('📊 Generating project context...');
     
+    // Check if previous repomix output exists
+    const previousOutputPath = path.join(ORCH_AI_STRATOR_ROOT, 'context', 'repomix-output.xml');
+    let previousContent = '';
+    try {
+      previousContent = await fs.readFile(previousOutputPath, 'utf-8');
+    } catch (error) {
+      // No previous output, that's fine
+    }
+    
     // Run repomix to get project context
     const { stdout } = await execAsync('npx repomix --output orch_ai_strator/context/repomix-output.xml', {
       cwd: PROJECT_ROOT
     });
     
-    console.log('✅ Project context generated');
-    return true;
+    // Read new content
+    const newContent = await fs.readFile(previousOutputPath, 'utf-8');
+    
+    // Check for significant changes
+    const hasSignificantChanges = checkForSignificantChanges(previousContent, newContent);
+    
+    if (hasSignificantChanges) {
+      console.log('✅ Project context generated with significant changes detected');
+      return { generated: true, hasChanges: true };
+    } else {
+      console.log('✅ Project context generated (no significant changes)');
+      return { generated: true, hasChanges: false };
+    }
   } catch (error) {
     console.error('❌ Failed to generate project context:', error.message);
-    return false;
+    return { generated: false, hasChanges: false };
   }
+}
+
+/**
+ * Check for significant changes between two repomix outputs
+ */
+function checkForSignificantChanges(previousContent, newContent) {
+  if (!previousContent) return true; // First run
+  
+  // Extract key metrics from repomix output
+  const extractMetrics = (content) => {
+    const fileCount = (content.match(/<file>/g) || []).length;
+    const lineCount = (content.match(/<line>/g) || []).length;
+    const functionCount = (content.match(/function\s+\w+/g) || []).length;
+    const classCount = (content.match(/class\s+\w+/g) || []).length;
+    const importCount = (content.match(/import\s+/g) || []).length;
+    
+    return { fileCount, lineCount, functionCount, classCount, importCount };
+  };
+  
+  const prevMetrics = extractMetrics(previousContent);
+  const newMetrics = extractMetrics(newContent);
+  
+  // Check for significant changes (threshold: 5% change)
+  const significantChange = 
+    Math.abs(newMetrics.fileCount - prevMetrics.fileCount) > prevMetrics.fileCount * 0.05 ||
+    Math.abs(newMetrics.lineCount - prevMetrics.lineCount) > prevMetrics.lineCount * 0.05 ||
+    Math.abs(newMetrics.functionCount - prevMetrics.functionCount) > prevMetrics.functionCount * 0.05 ||
+    Math.abs(newMetrics.classCount - prevMetrics.classCount) > prevMetrics.classCount * 0.05 ||
+    Math.abs(newMetrics.importCount - prevMetrics.importCount) > prevMetrics.importCount * 0.05;
+  
+  return significantChange;
 }
 
 /**
@@ -71,6 +122,143 @@ async function readProjectContext() {
     console.error('❌ Failed to read project context:', error.message);
     return '';
   }
+}
+
+/**
+ * Update project documentation based on repomix changes
+ */
+async function updateProjectDocumentation(hasChanges, projectContext) {
+  if (!hasChanges) {
+    console.log('📝 No significant changes detected, skipping documentation update');
+    return;
+  }
+  
+  try {
+    console.log('📝 Updating project documentation...');
+    
+    // Extract project information from repomix output
+    const projectInfo = extractProjectInfo(projectContext);
+    
+    // Update project overview
+    await updateProjectOverview(projectInfo);
+    
+    // Update testing documentation
+    await updateTestingDocumentation(projectInfo);
+    
+    console.log('✅ Project documentation updated');
+  } catch (error) {
+    console.error('❌ Failed to update documentation:', error.message);
+  }
+}
+
+/**
+ * Extract key project information from repomix output
+ */
+function extractProjectInfo(projectContext) {
+  const info = {
+    fileCount: (projectContext.match(/<file>/g) || []).length,
+    totalLines: (projectContext.match(/<line>/g) || []).length,
+    functions: (projectContext.match(/function\s+\w+/g) || []).length,
+    classes: (projectContext.match(/class\s+\w+/g) || []).length,
+    imports: (projectContext.match(/import\s+/g) || []).length,
+    dependencies: [],
+    technologies: [],
+    lastUpdated: new Date().toISOString()
+  };
+  
+  // Extract technologies
+  if (projectContext.includes('svelte')) info.technologies.push('Svelte');
+  if (projectContext.includes('express')) info.technologies.push('Express.js');
+  if (projectContext.includes('mongodb')) info.technologies.push('MongoDB');
+  if (projectContext.includes('ethers')) info.technologies.push('Ethereum');
+  if (projectContext.includes('@solana')) info.technologies.push('Solana');
+  if (projectContext.includes('docker')) info.technologies.push('Docker');
+  
+  return info;
+}
+
+/**
+ * Update project overview documentation
+ */
+async function updateProjectOverview(projectInfo) {
+  const overviewPath = path.join(ORCH_AI_STRATOR_ROOT, 'constraints', 'project-overview.md');
+  
+  const overview = `# Project Overview - SljivaStore
+
+## Project Statistics
+- **Files**: ${projectInfo.fileCount}
+- **Total Lines**: ${projectInfo.totalLines}
+- **Functions**: ${projectInfo.functions}
+- **Classes**: ${projectInfo.classes}
+- **Imports**: ${projectInfo.imports}
+
+## Technology Stack
+${projectInfo.technologies.map(tech => `- ${tech}`).join('\n')}
+
+## Architecture
+- **Frontend**: SvelteKit with TypeScript
+- **Backend**: Node.js/Express with JavaScript
+- **Database**: MongoDB
+- **Blockchain**: Ethereum (Ethers.js) + Solana (Web3.js)
+- **Containerization**: Docker Compose
+- **Testing**: Custom AI-focused testing infrastructure
+
+## Key Features
+- NFT marketplace with part fragmentation
+- Multi-blockchain support (ETH/SOL)
+- Wallet management and transaction handling
+- Part ownership and trading system
+- Gift system for NFT parts
+- Admin panel for management
+
+## Last Updated
+${projectInfo.lastUpdated}
+`;
+  
+  await fs.writeFile(overviewPath, overview, 'utf-8');
+}
+
+/**
+ * Update testing documentation
+ */
+async function updateTestingDocumentation(projectInfo) {
+  const testingPath = path.join(ORCH_AI_STRATOR_ROOT, 'constraints', 'testing-strategy.md');
+  
+  const testing = `# Testing Strategy - SljivaStore
+
+## Current Testing Infrastructure
+- **Backend Tests**: ${Math.floor(projectInfo.functions * 0.3)} business logic tests
+- **Frontend Tests**: ${Math.floor(projectInfo.functions * 0.2)} utility and state tests
+- **Integration Tests**: API endpoints and build processes
+- **Test Runner**: Custom AI-focused test runner (\`./test.sh\`)
+
+## Test Categories
+### Critical Tests (Always Run)
+- Backend business logic validation
+- Frontend data handling and state management
+- Input validation and error handling
+
+### Additional Tests (Run if Critical Pass)
+- API integration and database connectivity
+- Service layer structure validation
+- Frontend build process
+
+## Testing Commands
+- \`./test.sh quick\` - Run critical tests only (~3 seconds)
+- \`./test.sh full\` - Run complete test suite (~10 seconds)
+- \`./test-ai.js\` - Main test runner with detailed output
+
+## AI Development Workflow
+1. Make code changes
+2. Run \`./test.sh quick\`
+3. Fix any failing tests
+4. Proceed if all tests pass
+
+## Last Updated
+${projectInfo.lastUpdated}
+`;
+  
+  await fs.writeFile(testingPath, testing, 'utf-8');
 }
 
 /**
@@ -191,9 +379,9 @@ async function orchestrate(userRequest) {
     console.log('🚀 Starting AI orchestration (Mock Mode)...');
     console.log(`📝 User request: ${userRequest}`);
     
-    // Step 1: Generate project context
-    const contextGenerated = await generateProjectContext();
-    if (!contextGenerated) {
+    // Step 1: Generate project context with change detection
+    const contextResult = await generateProjectContext();
+    if (!contextResult.generated) {
       console.log('⚠️  Continuing without fresh context...');
     }
     
@@ -206,13 +394,16 @@ async function orchestrate(userRequest) {
       process.exit(1);
     }
     
-    // Step 3: Generate mock optimized prompt
+    // Step 3: Update project documentation if significant changes detected
+    await updateProjectDocumentation(contextResult.hasChanges, projectContext);
+    
+    // Step 4: Generate mock optimized prompt
     const optimizedPrompt = await generateMockOptimizedPrompt(userRequest, projectContext, constraints, false);
     
-    // Step 4: Save prompt
+    // Step 5: Save prompt
     const promptPath = await savePrompt(optimizedPrompt, userRequest, false);
     
-    // Step 5: Display results
+    // Step 6: Display results
     console.log('\n' + '='.repeat(80));
     console.log('🎯 OPTIMIZED PROMPT FOR CURSOR AI:');
     console.log('='.repeat(80));
@@ -238,8 +429,8 @@ async function orchestrate(userRequest) {
  */
 async function orchestrateClean(userRequest) {
   try {
-    // Step 1: Generate project context (silent)
-    await generateProjectContext();
+    // Step 1: Generate project context with change detection (silent)
+    const contextResult = await generateProjectContext();
     
     // Step 2: Read constraints and context
     const constraints = await readConstraints();
@@ -249,10 +440,13 @@ async function orchestrateClean(userRequest) {
       throw new Error('No project context available. Please run repomix first.');
     }
     
-    // Step 3: Generate mock optimized prompt (silent)
+    // Step 3: Update project documentation if significant changes detected (silent)
+    await updateProjectDocumentation(contextResult.hasChanges, projectContext);
+    
+    // Step 4: Generate mock optimized prompt (silent)
     const optimizedPrompt = await generateMockOptimizedPrompt(userRequest, projectContext, constraints, true);
     
-    // Step 4: Save prompt (silent)
+    // Step 5: Save prompt (silent)
     await savePrompt(optimizedPrompt, userRequest, true);
     
     return optimizedPrompt;

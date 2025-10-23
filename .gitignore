@@ -162,7 +162,14 @@ typings/
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
 
-# Project-specific
+# Project-specific generated files
 context/repomix-output.xml
 prompts/*.md
 !prompts/.gitkeep
+
+# Auto-generated project constraints (project-specific)
+constraints/project-overview.md
+constraints/testing-strategy.md
+
+# Keep the base project rules template
+!constraints/project-rules.md

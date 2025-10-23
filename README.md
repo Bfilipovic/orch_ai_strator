@@ -46,6 +46,30 @@ Orch AI Strator is a self-contained, portable system that acts as a "prompt engi
 - **📦 Portable**: Self-contained folder that works in any project
 - **⚡ Fast**: Optimized for speed with targeted file operations
 - **🧪 Test-Ready**: Includes testing infrastructure and regression tests
+- **📊 Auto-Repomix**: Automatically runs repomix before each cycle
+- **🔍 Change Detection**: Intelligently detects significant project changes
+- **📝 Auto-Documentation**: Updates project stats and testing info automatically
+
+## 🔄 Enhanced Workflow
+
+### **Automatic Repomix Integration**
+- **Runs automatically** before every orchestration cycle
+- **Detects significant changes** (5% threshold on files, lines, functions, classes, imports)
+- **Skips documentation updates** if no significant changes detected
+- **Updates project stats** when changes are detected
+
+### **Intelligent Documentation Updates**
+When significant changes are detected, automatically updates:
+- `constraints/project-overview.md` - Project statistics and architecture
+- `constraints/testing-strategy.md` - Testing infrastructure details
+
+### **Change Detection Metrics**
+The system tracks:
+- File count changes
+- Total lines of code changes  
+- Function count changes
+- Class count changes
+- Import statement changes
 
 ## 📁 Structure
 
