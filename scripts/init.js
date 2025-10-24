@@ -7,9 +7,7 @@
  * It detects the project type and sets up appropriate constraints.
  */
 
-import fs from 'fs/promises';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { detectAndConfigureTesting } from './testing-detector.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -152,6 +150,18 @@ async function initialize() {
       'utf-8'
     );
     console.log('✅ Created project configuration');
+    
+    // Detect and configure testing infrastructure
+    console.log('🔍 Detecting testing infrastructure...');
+    try {
+      const testingStrategy = await detectAndConfigureTesting();
+      console.log(`✅ Testing infrastructure detected: ${testingStrategy.framework}`);
+      console.log(`📁 Test directory: ${testingStrategy.testDirectory || 'Not specified'}`);
+      console.log(`🚀 Test command: ${testingStrategy.testCommand || 'Not specified'}`);
+    } catch (error) {
+      console.error('❌ Failed to detect testing infrastructure:', error.message);
+      console.log('⚠️  Continuing with generic testing configuration...');
+    }
     
     // Generate initial context
     console.log('📊 Generating initial project context...');

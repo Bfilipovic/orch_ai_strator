@@ -173,3 +173,17 @@ constraints/testing-strategy.md
 
 # Keep the base project rules template
 !constraints/project-rules.md
+
+# Workflow state and logs
+workflow-state.json
+audit-trail.json
+test-validation.json
+modification-enforcement.json
+independent-test-results.json
+
+# Generated and locked tests (project-specific)
+generated-tests/
+locked-tests/
+
+# Baseline code snapshots (project-specific)
+baseline-code/

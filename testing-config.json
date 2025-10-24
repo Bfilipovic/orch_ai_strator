@@ -1,0 +1,23 @@
+{
+  "framework": "custom",
+  "testDirectory": "/home/bratislav/Documents/SljivaStore/tests",
+  "testFiles": [
+    "api-integration-user-transactions.test.js",
+    "api-integration.test.js",
+    "backend-logic-user-transactions.test.js",
+    "backend-logic.test.js",
+    "frontend-logic-user-transactions.test.js",
+    "frontend-logic.test.js"
+  ],
+  "testCommand": "./test.sh quick",
+  "patterns": {
+    "testFilePattern": {},
+    "testFunctionPattern": {},
+    "assertionPattern": {}
+  },
+  "instructions": {
+    "testGeneration": "\n## Custom Testing Instructions\n- Add tests to existing test files in `tests/` directory\n- Use `async function testFunctionName()` for test structure\n- Use `assert(condition, message)` for assertions\n- Use `logTest(testName, passed)` for test logging\n- Follow existing custom patterns in the project\n",
+    "testValidation": "Run tests using `./test.sh quick` to validate against baseline",
+    "testExecution": "Execute tests using `./test.sh quick`"
+  }
+}
