@@ -10,6 +10,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { EfficiencyManager } from './efficiency-manager.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,6 +18,9 @@ const __dirname = path.dirname(__filename);
 // Configuration
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const AI_ORCHESTRATION_ROOT = path.resolve(__dirname, '..');
+
+// Initialize efficiency manager
+const efficiencyManager = new EfficiencyManager();
 
 /**
  * Check if a message should be processed through orchestration
@@ -186,30 +190,66 @@ function extractRequest(message) {
 }
 
 /**
- * Process request through AI orchestration
+ * Process request through AI orchestration with efficiency optimizations
  */
 async function processRequest(userRequest, useCleanMode = false) {
   try {
+    console.log('🚀 Processing request with efficiency optimizations...');
+    
+    const startTime = Date.now();
+    
+    // Use efficiency manager to process request
+    const result = await efficiencyManager.processRequest(userRequest);
+    
+    const processingTime = Date.now() - startTime;
+    
+    if (result.cached) {
+      console.log('📋 Using cached/adapted response');
+    }
+    
+    // Generate optimized prompt using efficiency manager
+    const optimizedPrompt = result.prompt;
+    
+    // Save prompt for user review
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const filename = `optimized-prompt-${timestamp}.md`;
+    const promptPath = path.join(AI_ORCHESTRATION_ROOT, 'prompts', filename);
+    
+    await fs.writeFile(promptPath, optimizedPrompt, 'utf-8');
+    
+    // Create symlink for easy access
+    const lastPromptPath = path.join(AI_ORCHESTRATION_ROOT, 'prompts', 'last-prompt.md');
+    await fs.unlink(lastPromptPath).catch(() => {}); // Ignore if doesn't exist
+    await fs.symlink(filename, lastPromptPath);
+    
+    // Show efficiency metrics
+    const metrics = efficiencyManager.getEfficiencyMetrics();
+    console.log('📊 Efficiency Metrics:');
+    console.log(`  Context Cache: ${metrics.contextCacheSize} entries`);
+    console.log(`  Prompt Cache: ${metrics.promptCacheSize} entries`);
+    console.log(`  Response Cache: ${metrics.responseCacheSize} entries`);
+    console.log(`  File Hashes: ${metrics.fileHashesSize} files`);
+    
     if (useCleanMode) {
-      // Use clean orchestration for @orchestrate prefix
-      const { orchestrateClean } = await import('./orchestrate-mock.js');
-      const optimizedPrompt = await orchestrateClean(userRequest);
-      
+      // Clean mode - just return the prompt
       return `🎭 Orch-AI-Strator has processed your prompt and came up with the following prompt:
 
 ${optimizedPrompt}
 
 Do you wish to proceed to generating?`;
     } else {
-      console.log('🤖 Processing request through AI orchestration...');
-      
-      // Import the orchestration function from the mock script
-      const { orchestrate } = await import('./orchestrate-mock.js');
-      
-      // Call the orchestrate function directly
-      const optimizedPrompt = await orchestrate(userRequest);
-      
-      return optimizedPrompt;
+      // Full mode - return the prompt with efficiency info
+      return `🎭 Orch-AI-Strator has processed your prompt with efficiency optimizations:
+
+${optimizedPrompt}
+
+🚀 **Efficiency Summary:**
+- Context type: ${result.contextType}
+- Changed files: ${result.changedFiles}
+- Cached: ${result.cached ? 'Yes' : 'No'}
+- Processing time: ${processingTime}ms
+
+Do you wish to proceed to generating?`;
     }
     
   } catch (error) {

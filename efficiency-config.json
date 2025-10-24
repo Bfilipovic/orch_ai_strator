@@ -1,0 +1,79 @@
+{
+  "efficiency": {
+    "caching": {
+      "enabled": true,
+      "contextCacheTTL": 300000,
+      "promptCacheTTL": 3600000,
+      "responseCacheTTL": 3600000
+    },
+    "context": {
+      "useIncremental": true,
+      "maxContextSize": 8000,
+      "essentialFiles": [
+        "package.json",
+        "README.md",
+        "server.js",
+        "routes/",
+        "services/",
+        "lib/"
+      ],
+      "skipFiles": [
+        "node_modules/",
+        ".git/",
+        "build/",
+        "dist/",
+        "*.log"
+      ]
+    },
+    "prompts": {
+      "optimizeForTokens": true,
+      "maxPromptLength": 4000,
+      "useTemplates": true,
+      "cacheSimilarRequests": true
+    },
+    "repomix": {
+      "runOnChanges": true,
+      "skipIfNoChanges": true,
+      "maxFileSize": 2000,
+      "excludePatterns": [
+        "node_modules/**",
+        ".git/**",
+        "build/**",
+        "dist/**",
+        "*.log"
+      ]
+    },
+    "ai": {
+      "batchSimilarRequests": true,
+      "reuseContext": true,
+      "adaptivePrompts": true,
+      "responseCaching": true
+    }
+  },
+  "performance": {
+    "targets": {
+      "maxContextGenerationTime": 5000,
+      "maxPromptOptimizationTime": 1000,
+      "maxCacheLookupTime": 100
+    },
+    "monitoring": {
+      "trackTokenUsage": true,
+      "trackResponseTime": true,
+      "trackCacheHitRate": true
+    }
+  },
+  "costOptimization": {
+    "strategies": [
+      "incremental_context",
+      "prompt_caching",
+      "response_reuse",
+      "smart_batching",
+      "context_compression"
+    ],
+    "budgets": {
+      "maxTokensPerRequest": 8000,
+      "maxContextTokens": 4000,
+      "maxPromptTokens": 2000
+    }
+  }
+}
